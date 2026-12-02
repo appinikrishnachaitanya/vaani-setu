@@ -221,3 +221,16 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# VaaniSetu local files
+.venv/
+*.db
+*.db-*
+backend/demo_assets/
+backend/uploads/
+frontend/node_modules/
+frontend/dist/
+frontend/*.tsbuildinfo
+tmp/
+output/
+outputs/

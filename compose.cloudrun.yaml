@@ -1,0 +1,31 @@
+# Cloud Run Compose maps these to two containers in ONE Cloud Run service.
+# Supply DATABASE_URL for a reachable PostgreSQL database before deployment.
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    ports: ["8080:8080"]
+    environment:
+      PORT: "8080"
+      BACKEND_URL: http://backend:8000
+    x-google-cloudrun:
+      ingress-container: true
+    depends_on: [backend]
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    expose: ["8000"]
+    environment:
+      PORT: "8000"
+      DATABASE_URL: ${DATABASE_URL:?Set a PostgreSQL SQLAlchemy URL for Cloud Run}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      OPERATIONS_ACCESS_KEY: ${OPERATIONS_ACCESS_KEY:?Set a long private operations key before public deployment}
+      GOOGLE_GENAI_USE_VERTEXAI: ${GOOGLE_GENAI_USE_VERTEXAI:-true}
+      GOOGLE_CLOUD_PROJECT: ${GOOGLE_CLOUD_PROJECT:?Set the Vertex AI project ID}
+      GOOGLE_CLOUD_LOCATION: ${GOOGLE_CLOUD_LOCATION:-global}
+      GOOGLE_CLOUD_LIVE_LOCATION: ${GOOGLE_CLOUD_LIVE_LOCATION:-us-central1}
+      ENABLE_SAMPLE_DATA: ${ENABLE_SAMPLE_DATA:-false}
+      GEMINI_AGENT_MODEL: ${GEMINI_AGENT_MODEL:-gemini-3.5-flash-lite}
+      GEMINI_LIVE_MODEL: ${GEMINI_LIVE_MODEL:-gemini-3.8-live}
